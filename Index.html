@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kalkulator Rosnawati</title>
+	
+    <!-- Ini adalah bagian import dependencies. Kita memanggil framework Tailwind CSS lewat CDN supaya bisa styling cepat pakai utility classes tanpa install via npm. Kita juga mengimpor font dari Google Fonts agar tampilan lebih estetik, dan menghubungkan file CSS lokal untuk custom styling yang mungkin tidak tercover oleh Tailwind. -->
+    <script src="https://cdn.tailwindcss.com"></script>
+	<script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        maroon: {
+                            DEFAULT: '#800000', 
+                            dark: '#4D0000',
+                            light: '#990000',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&display=swap" rel="stylesheet">
+    <link href="Style.css" rel="stylesheet">
+</head>
+<body class="bg-gray-900 text-white min-h-screen flex items-center justify-center p-4">
+
+    <div class="w-full max-w-sm bg-zinc-900 border-2 border-maroon rounded-2xl shadow-2xl p-6 space-y-4">
+
+	<div class="text-center pb-2 border-b border-maroon-dark">
+        <h2 class="text-lg font-bold text-white">Rosnawati Soedradjat</h2>
+        <p class="text-sm text-maroon-light">NIM: 1710624002</p>
+    </div>
+        <!-- Ini adalah elemen UI Feedback. Tag <img> ini disiapkan dengan ID statusImage agar bisa dimanipulasi oleh JavaScript (DOM Manipulation). Tujuannya untuk menampilkan ekspresi visual (gambar) yang berubah-ubah sesuai state aplikasi: saat normal, saat sukses menghitung, atau saat error. -->
+        <div>
+            <img id="statusImage" 
+                 src="https://placehold.co/400x100/1a0505/800000?text=Kalkulator" 
+                 alt="Status Kalkulator"
+                 class="w-full rounded-lg transition-all duration-300 ease-in-out shadow-inner border border-maroon-dark">
+        </div>
+
+        <!-- Ini adalah Display Output kalkulator. Kita menggunakan tag <input> agar bentuknya seperti kolom isian, tapi diberi atribut readonly. Pakai readonly supaya user tidak bisa mengetik huruf sembarangan lewat keyboard virtual/fisik secara langsung yang bisa merusak logika program.  -->
+        <div class="bg-black rounded-lg p-4 shadow-inner border border-gray-800">
+            <input type="text" id="display" 
+                   class="w-full bg-transparent text-right text-5xl font-mono text-white border-0 outline-none p-2" 
+                   readonly 
+                   placeholder="0">
+        </div>
+
+        <!-- Baris ini adalah Container Layout untuk tombol-tombol kalkulator. Di sini kita menggunakan utility classes dari Tailwind CSS untuk mengatur tata letak secara otomatis. -->
+        <div class="grid grid-cols-4 gap-3">
+            <!-- Ini adalah baris tombol Control & Operator. Kita menggunakan atribut data-value. Ini adalah custom attribute HTML5 yang sangat berguna saat event handling di JS nanti. Daripada bikin fungsi terpisah untuk tiap tombol, kita cukup ambil nilai data-value-nya. Tombol ini menangani fungsi reset (C), hapus satu karakter (DEL), modulus/persen (%), dan pembagian (/). -->
+            <button data-value="C" class="btn-calc text-2xl font-bold bg-maroon hover:bg-maroon-light rounded-lg p-5 shadow-md text-white">C</button>
+            <button data-value="DEL" class="btn-calc text-2xl font-bold bg-zinc-800 hover:bg-zinc-700 rounded-lg p-5 shadow-md text-white">DEL</button>
+            <button data-value="%" class="btn-calc text-2xl font-bold bg-zinc-800 hover:bg-zinc-700 rounded-lg p-5 shadow-md text-white">%</button>
+            <button data-value="/" class="btn-calc text-2xl font-bold bg-black hover:bg-zinc-900 border border-maroon text-maroon rounded-lg p-5 shadow-md">/</button>
+
+            <!--  Ini grid tombol untuk Numeric Keypad baris atas (7, 8, 9) dan operator aritmatika perkalian (*). Di sini kita pakai simbol asterisk (*) untuk perkalian karena itulah simbol standar yang dimengerti oleh mesin (JS) untuk operasi multiply.  -->
+            <button data-value="7" class="btn-calc text-2xl font-bold bg-black hover:bg-zinc-900 border border-gray-800 rounded-lg p-5 shadow-md text-white">7</button>
+            <button data-value="8" class="btn-calc text-2xl font-bold bg-black hover:bg-zinc-900 border border-gray-800 rounded-lg p-5 shadow-md text-white">8</button>
+            <button data-value="9" class="btn-calc text-2xl font-bold bg-black hover:bg-zinc-900 border border-gray-800 rounded-lg p-5 shadow-md text-white">9</button>
+            <button data-value="*" class="btn-calc text-2xl font-bold bg-black hover:bg-zinc-900 border border-maroon text-maroon rounded-lg p-5 shadow-md">*</button>
+
+            <!--  Sama seperti sebelumnya, ini baris angka tengah (4, 5, 6) dan operator pengurangan (-). Styling menggunakan class Tailwind dan warna berbeda sebagai visual hierarchy agar user mudah membedakan antara angka dan aksi. -->
+            <button data-value="4" class="btn-calc text-2xl font-bold bg-black hover:bg-zinc-900 border border-gray-800 rounded-lg p-5 shadow-md text-white">4</button>
+            <button data-value="5" class="btn-calc text-2xl font-bold bg-black hover:bg-zinc-900 border border-gray-800 rounded-lg p-5 shadow-md text-white">5</button>
+            <button data-value="6" class="btn-calc text-2xl font-bold bg-black hover:bg-zinc-900 border border-gray-800 rounded-lg p-5 shadow-md text-white">6</button>
+            <button data-value="-" class="btn-calc text-2xl font-bold bg-black hover:bg-zinc-900 border border-maroon text-maroon rounded-lg p-5 shadow-md">-</button>
+
+            <!--  Baris angka bawah (1, 2, 3) dan operator penjumlahan (+).  -->
+            <button data-value="1" class="btn-calc text-2xl font-bold bg-black hover:bg-zinc-900 border border-gray-800 rounded-lg p-5 shadow-md text-white">1</button>
+            <button data-value="2" class="btn-calc text-2xl font-bold bg-black hover:bg-zinc-900 border border-gray-800 rounded-lg p-5 shadow-md text-white">2</button>
+            <button data-value="3" class="btn-calc text-2xl font-bold bg-black hover:bg-zinc-900 border border-gray-800 rounded-lg p-5 shadow-md text-white">3</button>
+            <button data-value="+" class="btn-calc text-2xl font-bold bg-black hover:bg-zinc-900 border border-maroon text-maroon rounded-lg p-5 shadow-md">+</button>
+
+            <!--  col-span-2 pada angka 0: Ini class Tailwind untuk membuat tombol '0' lebarnya memakan 2 kolom grid. Ini layout standar kalkulator agar tombol nol mudah ditekan. = (Sama dengan): Tombol trigger utama yang bakal memanggil fungsi kalkulasi. Diberi warna hijau (bg-green-600) sebagai penanda tombol "Action/Submit".  -->
+            <button data-value="0" class="btn-calc col-span-2 text-2xl font-bold bg-black hover:bg-zinc-900 border border-gray-800 rounded-lg p-5 shadow-md text-white">0</button>
+            <button data-value="." class="btn-calc text-2xl font-bold bg-black hover:bg-zinc-900 border border-gray-800 rounded-lg p-5 shadow-md text-white">.</button>
+            <button data-value="=" class="btn-calc text-2xl font-bold bg-maroon hover:bg-maroon-light rounded-lg p-5 shadow-md text-white">=</button>
+        </div>
+
+    </div>
+	<script src="Script.js"></script>
+    
+</body>
+</html>
